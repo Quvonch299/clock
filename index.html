@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Ultra Neon Clock</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle, #000814, #000);
+  overflow: hidden;
+  font-family: sans-serif;
+}
+
+/* TITLE */
+h1 {
+  font-size: 40px;
+  margin-bottom: 30px;
+  letter-spacing: 5px;
+  animation: glowColor 5s linear infinite;
+}
+
+/* CLOCK */
+.clock {
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  position: relative;
+  animation: glowColorShadow 5s linear infinite;
+}
+
+/* TICK MARKS */
+.clock::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    currentColor 0deg 2deg,
+    transparent 2deg 6deg
+  );
+  opacity: 0.3;
+}
+
+/* NUMBERS */
+.number {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transform: rotate(var(--deg));
+  font-size: 34px;
+  font-weight: bold;
+  animation: glowColor 5s linear infinite;
+}
+
+.number span {
+  display: inline-block;
+  transform: rotate(calc(-1 * var(--deg)));
+  margin-top: 20px;
+}
+
+/* HANDS */
+.hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform-origin: bottom;
+  transform: translateX(-50%);
+  border-radius: 10px;
+}
+
+.hour {
+  width: 8px;
+  height: 120px;
+  animation: glowColorBg 5s linear infinite;
+}
+
+.minute {
+  width: 5px;
+  height: 170px;
+  animation: glowColorBg 5s linear infinite;
+}
+
+.second {
+  width: 2px;
+  height: 200px;
+  background: white;
+}
+
+/* CENTER */
+.center {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: glowColorBg 5s linear infinite;
+}
+
+/* DIGITAL */
+.digital {
+  margin-top: 30px;
+  font-size: 45px;
+  letter-spacing: 5px;
+  animation: glowColor 5s linear infinite;
+}
+
+/* COLOR ANIMATION */
+@keyframes glowColor {
+  0% { color: #00f7ff; text-shadow: 0 0 20px #00f7ff; }
+  25% { color: #ff00ff; text-shadow: 0 0 20px #ff00ff; }
+  50% { color: #00ff88; text-shadow: 0 0 20px #00ff88; }
+  75% { color: #ffaa00; text-shadow: 0 0 20px #ffaa00; }
+  100% { color: #00f7ff; text-shadow: 0 0 20px #00f7ff; }
+}
+
+@keyframes glowColorBg {
+  0% { background: #00f7ff; box-shadow: 0 0 25px #00f7ff; }
+  25% { background: #ff00ff; box-shadow: 0 0 25px #ff00ff; }
+  50% { background: #00ff88; box-shadow: 0 0 25px #00ff88; }
+  75% { background: #ffaa00; box-shadow: 0 0 25px #ffaa00; }
+  100% { background: #00f7ff; box-shadow: 0 0 25px #00f7ff; }
+}
+
+@keyframes glowColorShadow {
+  0% { box-shadow: 0 0 80px #00f7ff; color:#00f7ff; }
+  25% { box-shadow: 0 0 80px #ff00ff; color:#ff00ff; }
+  50% { box-shadow: 0 0 80px #00ff88; color:#00ff88; }
+  75% { box-shadow: 0 0 80px #ffaa00; color:#ffaa00; }
+  100% { box-shadow: 0 0 80px #00f7ff; color:#00f7ff; }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>-[QM]-</h1>
+
+<div class="clock" id="clock"></div>
+
+<div class="digital" id="digital">00:00:00</div>
+
+<script>
+const clock = document.getElementById("clock");
+
+// NUMBERS
+for (let i = 1; i <= 12; i++) {
+  const num = document.createElement("div");
+  num.className = "number";
+  num.style.setProperty("--deg", i * 30 + "deg");
+  num.innerHTML = `<span>${i}</span>`;
+  clock.appendChild(num);
+}
+
+// HANDS
+const hour = document.createElement("div");
+const minute = document.createElement("div");
+const second = document.createElement("div");
+const center = document.createElement("div");
+
+hour.className = "hand hour";
+minute.className = "hand minute";
+second.className = "hand second";
+center.className = "center";
+
+clock.append(hour, minute, second, center);
+
+function updateClock() {
+  const now = new Date();
+
+  let h = now.getHours();
+  let m = now.getMinutes();
+  let s = now.getSeconds();
+
+  const hDeg = (h % 12) * 30 + m * 0.5;
+  const mDeg = m * 6 + s * 0.1;
+  const sDeg = s * 6;
+
+  hour.style.transform = `translateX(-50%) rotate(${hDeg}deg)`;
+  minute.style.transform = `translateX(-50%) rotate(${mDeg}deg)`;
+  second.style.transform = `translateX(-50%) rotate(${sDeg}deg)`;
+
+  // DIGITAL
+  h = h < 10 ? "0" + h : h;
+  m = m < 10 ? "0" + m : m;
+  s = s < 10 ? "0" + s : s;
+
+  document.getElementById("digital").textContent = `${h}:${m}:${s}`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+
+</body>
+</html>
